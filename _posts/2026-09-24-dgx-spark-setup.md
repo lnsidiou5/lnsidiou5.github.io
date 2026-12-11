@@ -10,6 +10,11 @@ tags:
   - tutorial
 ---
 
+**Contents**
+
+* TOC
+{:toc}
+
 This is how I set up my NVIDIA DGX Spark: getting it onto the network, then adding a UPS so a sudden power outage can't corrupt the disk. The UPS half uses [Network UPS Tools (NUT)](https://networkupstools.org) to watch the battery and shut the machine down gracefully.
 
 ## Before you start: consider a UPS

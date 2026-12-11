@@ -11,6 +11,11 @@ tags:
   - tutorial
 ---
 
+**Contents**
+
+* TOC
+{:toc}
+
 Oracle Cloud Infrastructure (OCI) has one of the most generous free tiers around. Its **Always Free** Ampere (ARM) instances give you a small but capable always-on server for nothing.
 
 I use mine as a personal self-hosted stack:
