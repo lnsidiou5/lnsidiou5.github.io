@@ -18,7 +18,7 @@ I use mine as a personal self-hosted stack:
 - **[NetBird](https://netbird.io)**, a WireGuard-based mesh VPN that ties my devices together, with this server as its always-reachable public anchor
 - **[OmniRoute](https://github.com/cheaper-inference/OmniRoute)**, which routes my requests across AI model providers
 - **[Open WebUI](https://openwebui.com)**, a self-hosted chat interface for those models
-- **A [Hermes](https://github.com/nousresearch/hermes-agent) instance**, which I can reach only from inside my NetBird network and not from the public internet
+- **A [Hermes](https://github.com/nousresearch/hermes-agent) instance**, reachable only from within my NetBird network
 
 Two things make a free OCI box a good fit for this. It has a **public IP**, which NetBird needs so that peers can find each other, and **12 GB of RAM** is plenty for a handful of lightweight services. This guide covers the first half of the job, getting the server itself ready: creating the instance, giving it a public IP address, connecting over SSH and adding your own user account. Installing the services on top comes afterward.
 
