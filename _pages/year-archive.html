@@ -1,19 +1,252 @@
 ---
 layout: archive
-permalink: /year-archive/
-title: "Blog posts"
+permalink: /blog/
+title: "Blog"
 author_profile: true
 redirect_from:
   - /wordpress/blog-posts/
 ---
 
 {% include base_path %}
-{% capture written_year %}'None'{% endcapture %}
+
+<style>
+  /* Search panel: collapsed by default, themed via CSS variables so it follows the sun/moon toggle */
+  .blog-search {
+    --bs-field-bg: #fff;
+    --bs-field-fg: var(--global-text-color);
+    --bs-field-border: #bdc1c4;
+    --bs-panel-bg: transparent;
+    color-scheme: light;
+    box-sizing: border-box; width: 100%; max-width: 100%;
+    margin: 0 0 1.75rem;
+    border: 1px solid var(--global-border-color);
+    border-radius: 6px;
+    background: var(--bs-panel-bg);
+  }
+  html[data-theme="dark"] .blog-search {
+    --bs-field-bg: #333;
+    --bs-field-fg: #fff;
+    --bs-field-border: #8a8a8a;
+    --bs-panel-bg: rgba(0, 0, 0, 0.12);
+    color-scheme: dark;
+  }
+  .blog-search > summary {
+    display: flex; align-items: center; gap: 0.6rem;
+    padding: 0.8rem 1.1rem; cursor: pointer; list-style: none;
+    font-weight: 600; color: var(--global-text-color); user-select: none;
+  }
+  .blog-search > summary::-webkit-details-marker { display: none; }
+  .blog-search > summary:hover { color: var(--global-link-color); }
+  .blog-search > summary:focus-visible { outline: 2px solid var(--global-link-color); outline-offset: 2px; border-radius: 6px; }
+  .blog-search__chevron { margin-left: auto; transition: transform 0.2s; }
+  .blog-search[open] .blog-search__chevron { transform: rotate(180deg); }
+  .blog-search__count { font-weight: 400; font-size: 0.85em; opacity: 0.8; }
+  .blog-search__dot { display: none; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--global-link-color); }
+  .blog-search.is-filtered .blog-search__dot { display: inline-block; }
+  .blog-search__body { padding: 0.25rem 1.1rem 1.25rem; border-top: 1px solid var(--global-border-color); }
+  .blog-search__grid {
+    display: grid; gap: 1rem 1.25rem; padding-top: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+    align-items: end;
+  }
+  .blog-search__grid > * { min-width: 0; }
+  .blog-search__hint { opacity: 0.65; }
+  .bs-tagdd { position: relative; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.8em; }
+  .bs-tagdd__toggle { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; width: 100%; text-align: left; overflow: hidden; background: var(--bs-field-bg) !important; }
+  .bs-tagdd__toggle > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bs-tagdd__toggle .fa { font-size: 0.75em; transition: transform 0.2s; }
+  .bs-tagdd__toggle[aria-expanded="true"] .fa { transform: rotate(180deg); }
+  .bs-tagdd__panel { position: absolute; z-index: 20; top: 100%; left: 0; right: 0; min-width: 12rem; margin-top: 0.3rem; padding: 0.6rem; font-size: 1.25em;
+    background: var(--bs-field-bg); border: 1px solid var(--bs-field-border); border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.25); }
+  .bs-tagdd__panel[hidden], .bs-tagdd__none[hidden] { display: none; }
+  .bs-tagdd__list { max-height: 12rem; overflow-y: auto; margin-top: 0.5rem; }
+  .blog-search .bs-tagdd__list label.bs-tagdd__opt { display: grid; grid-template-columns: 1rem minmax(0, 1fr); align-items: center; column-gap: 0.6rem; margin: 0; padding: 0.35rem 0.4rem; font-size: 0.9rem; line-height: 1.3; cursor: pointer; border-radius: 4px; }
+  .blog-search .bs-tagdd__list label.bs-tagdd__opt:hover { background: rgba(127,127,127,0.18); }
+  .blog-search .bs-tagdd__list label.bs-tagdd__opt[hidden] { display: none; }
+  .blog-search .bs-tagdd__list label.bs-tagdd__opt > input { display: block; grid-column: 1; width: 1rem; height: 1rem; min-width: 0; min-height: 0; margin: 0; padding: 0; accent-color: var(--global-link-color); }
+  .blog-search .bs-tagdd__list label.bs-tagdd__opt > span { grid-column: 2; display: block; }
+  .bs-tagdd__none { margin: 0.5rem 0 0; font-size: 0.85rem; opacity: 0.7; }
+  .blog-search input, .blog-search select {
+    box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; min-height: 2.5rem; margin: 0; padding: 0.4rem 0.6rem; font-size: 1rem;
+    color: var(--bs-field-fg); background-color: var(--bs-field-bg);
+    border: 1px solid var(--bs-field-border); border-radius: 4px; box-shadow: none;
+  }
+  .blog-search input::placeholder { color: var(--bs-field-fg); opacity: 0.55; }
+  .blog-search select option { color: var(--bs-field-fg); background-color: var(--bs-field-bg); }
+  .blog-search input:focus, .blog-search select:focus { outline: 2px solid var(--global-link-color); outline-offset: 1px; }
+  .blog-search button {
+    min-height: 2.5rem; padding: 0.4rem 1rem; font-size: 1rem; cursor: pointer;
+    color: var(--bs-field-fg); background: transparent;
+    border: 1px solid var(--bs-field-border); border-radius: 4px;
+  }
+  .blog-search button:hover { border-color: var(--global-link-color); color: var(--global-link-color); }
+
+  .blog-tags { margin: 0.25rem 0 0.5rem; }
+  .blog-tags a { display: inline-block; margin: 0 0.4em 0.4em 0; padding: 0.1em 0.7em; font-size: 0.75em; color: var(--global-text-color); border: 1px solid var(--global-dark-border-color); border-radius: 1em; text-decoration: none; }
+  .blog-tags a:hover { border-color: var(--global-link-color); }
+  .blog-tags a.is-active { color: var(--global-bg-color); background: var(--global-text-color); border-color: var(--global-text-color); }
+  .blog-empty { display: none; }
+</style>
+
+<details class="blog-search" id="blog-search">
+  <summary>
+    <i class="fa fa-search" aria-hidden="true"></i>
+    <span>Search posts</span>
+    <span class="blog-search__dot" title="Filters active"></span>
+    <span class="blog-search__count" id="bs-count" aria-live="polite"></span>
+    <i class="fa fa-chevron-down blog-search__chevron" aria-hidden="true"></i>
+  </summary>
+  <form class="blog-search__body" role="search" onsubmit="return false">
+    <div class="blog-search__grid">
+      <label class="blog-search__field--wide">Search by name
+        <input type="search" id="bs-q" placeholder="Title or keyword">
+      </label>
+      <div class="bs-tagdd" id="bs-tagdd">
+        <span class="bs-tagdd__caption" id="bs-tagdd-cap">Tags <span class="blog-search__hint">(any of)</span></span>
+        <button type="button" class="bs-tagdd__toggle" id="bs-tagdd-btn" aria-haspopup="true" aria-expanded="false" aria-labelledby="bs-tagdd-cap bs-tagdd-btn">
+          <span id="bs-tagdd-label">All tags</span>
+          <i class="fa fa-chevron-down" aria-hidden="true"></i>
+        </button>
+        <div class="bs-tagdd__panel" id="bs-tagdd-panel" hidden>
+          <input type="search" id="bs-tagfilter" placeholder="Filter tags…" aria-label="Filter tags" autocomplete="off">
+          <div class="bs-tagdd__list">
+            {% assign all_tags = site.tags | sort %}
+            {% for t in all_tags %}<label class="bs-tagdd__opt"><input type="checkbox" name="tag" value="{{ t[0] | downcase }}"> <span>{{ t[0] }} <small>({{ t[1].size }})</small></span></label>{% endfor %}
+          </div>
+          <p class="bs-tagdd__none" id="bs-tagdd-none" hidden>No matching tags</p>
+        </div>
+      </div>
+      <label>From
+        <input type="date" id="bs-from">
+      </label>
+      <label>To
+        <input type="date" id="bs-to">
+      </label>
+      <button type="button" id="bs-clear">Clear filters</button>
+    </div>
+  </form>
+</details>
+
+<div id="blog-list">
 {% for post in site.posts %}
-  {% capture year %}{{ post.date | date: '%Y' }}{% endcapture %}
-  {% if year != written_year %}
-    <h2 id="{{ year | slugify }}" class="archive__subtitle">{{ year }}</h2>
-    {% capture written_year %}{{ year }}{% endcapture %}
-  {% endif %}
-  {% include archive-single.html %}
+  {% assign year = post.date | date: '%Y' %}
+  {% unless year == written_year %}
+    <h2 id="{{ year | slugify }}" class="archive__subtitle" data-year="{{ year }}">{{ year }}</h2>
+    {% assign written_year = year %}
+  {% endunless %}
+  <div class="list__item blog-item" data-date="{{ post.date | date: '%Y-%m-%d' }}" data-year="{{ year }}" data-tags="{{ post.tags | join: '|' | downcase }}" data-text="{{ post.title | append: ' ' | append: post.excerpt | strip_html | strip_newlines | downcase | escape }}">
+    <article class="archive__item" itemscope itemtype="http://schema.org/CreativeWork">
+      <h2 class="archive__item-title" itemprop="headline"><a href="{{ base_path }}{{ post.url }}" rel="permalink">{{ post.title | markdownify | remove: "<p>" | remove: "</p>" }}</a></h2>
+      <p class="page__date"><strong><i class="fa fa-fw fa-calendar" aria-hidden="true"></i> Published:</strong> <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%B %d, %Y" }}</time></p>
+      {% if post.tags.size > 0 %}
+      <p class="blog-tags">{% for tag in post.tags %}<a href="#" data-tag="{{ tag | downcase }}">{{ tag }}</a>{% endfor %}</p>
+      {% endif %}
+      {% if post.excerpt %}<p class="archive__item-excerpt" itemprop="description">{{ post.excerpt | markdownify | strip_html }}</p>{% endif %}
+    </article>
+  </div>
 {% endfor %}
+</div>
+<p class="blog-empty" id="bs-empty">No posts match your search.</p>
+
+<script>
+(function () {
+  var q = document.getElementById('bs-q'),
+      tagBoxes = Array.prototype.slice.call(document.querySelectorAll('#blog-search input[name="tag"]')),
+      from = document.getElementById('bs-from'), to = document.getElementById('bs-to'),
+      count = document.getElementById('bs-count'), empty = document.getElementById('bs-empty'),
+      items = Array.prototype.slice.call(document.querySelectorAll('.blog-item')),
+      heads = Array.prototype.slice.call(document.querySelectorAll('#blog-list > h2')),
+      panel = document.getElementById('blog-search'),
+      ddBtn = document.getElementById('bs-tagdd-btn'), ddPanel = document.getElementById('bs-tagdd-panel'),
+      ddLabel = document.getElementById('bs-tagdd-label'), ddFilter = document.getElementById('bs-tagfilter'),
+      ddNone = document.getElementById('bs-tagdd-none'), ddOpts = Array.prototype.slice.call(document.querySelectorAll('.bs-tagdd__opt'));
+
+  function selectedTags() {
+    return tagBoxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; });
+  }
+
+  function setDropdown(open) {
+    ddPanel.hidden = !open;
+    ddBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) { ddFilter.value = ''; filterOptions(); ddFilter.focus(); }
+  }
+
+  function filterOptions() {
+    var w = ddFilter.value.trim().toLowerCase(), n = 0;
+    ddOpts.forEach(function (o) {
+      var show = !w || o.textContent.toLowerCase().indexOf(w) > -1;
+      o.hidden = !show;
+      if (show) n++;
+    });
+    ddNone.hidden = n > 0;
+  }
+
+  function apply(updateUrl) {
+    var text = q.value.trim().toLowerCase(), t = selectedTags(), f = from.value, e = to.value, shown = 0, years = {};
+    items.forEach(function (it) {
+      var d = it.dataset.date, tags = it.dataset.tags ? it.dataset.tags.split('|') : [];
+      var ok = (!text || text.split(/\s+/).every(function (w) { return it.dataset.text.indexOf(w) > -1; })) &&
+               (!t.length || t.some(function (x) { return tags.indexOf(x) > -1; })) && (!f || d >= f) && (!e || d <= e);
+      it.style.display = ok ? '' : 'none';
+      if (ok) { shown++; years[it.dataset.year] = 1; }
+      Array.prototype.forEach.call(it.querySelectorAll('.blog-tags a'), function (a) {
+        a.classList.toggle('is-active', t.indexOf(a.dataset.tag) > -1);
+      });
+    });
+    heads.forEach(function (h) { h.style.display = years[h.dataset.year] ? '' : 'none'; });
+    empty.style.display = shown ? 'none' : 'block';
+    count.textContent = '· ' + shown + ' of ' + items.length + ' post' + (items.length === 1 ? '' : 's');
+    ddLabel.textContent = !t.length ? 'All tags' : t.length <= 2 ? t.join(', ') : t.length + ' tags selected';
+    panel.classList.toggle('is-filtered', !!(text || t.length || f || e));
+    if (updateUrl) {
+      var p = new URLSearchParams();
+      if (q.value.trim()) p.set('q', q.value.trim());
+      if (t.length) p.set('tag', t.join(','));
+      if (from.value) p.set('from', from.value);
+      if (to.value) p.set('to', to.value);
+      var s = p.toString();
+      history.replaceState(null, '', location.pathname + (s ? '?' + s : ''));
+    }
+  }
+
+  [q, from, to].concat(tagBoxes).forEach(function (el) {
+    el.addEventListener('input', function () { apply(true); });
+    el.addEventListener('change', function () { apply(true); });
+  });
+  ddBtn.addEventListener('click', function () { setDropdown(ddPanel.hidden); });
+  ddFilter.addEventListener('input', filterOptions);
+  ddFilter.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') {
+      ev.preventDefault();
+      var first = ddOpts.filter(function (o) { return !o.hidden; })[0];
+      if (first) { var cb = first.querySelector('input'); cb.checked = !cb.checked; apply(true); }
+    }
+  });
+  document.addEventListener('click', function (ev) {
+    if (!ddPanel.hidden && !document.getElementById('bs-tagdd').contains(ev.target)) setDropdown(false);
+  });
+  document.getElementById('bs-tagdd').addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && !ddPanel.hidden) { setDropdown(false); ddBtn.focus(); }
+  });
+  panel.addEventListener('toggle', function () { if (!panel.open) setDropdown(false); });
+  document.getElementById('bs-clear').addEventListener('click', function () {
+    q.value = ''; tagBoxes.forEach(function (b) { b.checked = false; }); from.value = ''; to.value = ''; apply(true);
+  });
+  document.getElementById('blog-list').addEventListener('click', function (ev) {
+    var a = ev.target.closest('.blog-tags a');
+    if (!a) return;
+    ev.preventDefault();
+    tagBoxes.forEach(function (b) { if (b.value === a.dataset.tag) b.checked = !b.checked; });
+    apply(true);
+  });
+
+  var params = new URLSearchParams(location.search);
+  q.value = params.get('q') || '';
+  var want = (params.get('tag') || '').toLowerCase().split(',');
+  tagBoxes.forEach(function (b) { b.checked = want.indexOf(b.value) > -1; });
+  from.value = params.get('from') || '';
+  to.value = params.get('to') || '';
+  if (q.value || selectedTags().length || from.value || to.value) panel.open = true;
+  apply(false);
+})();
+</script>
